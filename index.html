@@ -845,6 +845,13 @@ document.querySelectorAll('#first input[type=number],#reverse input[type=number]
 </script>
 
 <style>
+#cal{position:fixed;inset:0;background:rgba(8,20,22,.62);display:none;align-items:center;justify-content:center;padding:16px;z-index:99999}
+#cal.open{display:flex}
+#calbox{background:var(--surface,#fff);color:var(--fg,#10272A);border-radius:16px;width:100%;max-width:620px;max-height:min(92vh,780px);display:flex;flex-direction:column;overflow:hidden;box-shadow:0 24px 80px rgba(0,0,0,.4)}
+#calhd{display:flex;justify-content:space-between;align-items:center;padding:14px 20px;border-bottom:1px solid var(--line,#dde);font:700 1.05rem var(--body)}
+#calx{background:none;border:0;font-size:28px;line-height:1;cursor:pointer;color:inherit}
+#calbody .fgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}#calbody .full{grid-column:1/-1}
+@media(max-width:560px){#calbody .fgrid{grid-template-columns:1fr}}
 #calbody{flex:1;overflow:auto;padding:22px}
 .cs{margin-bottom:22px}.cs h4{font:600 .78rem var(--body);letter-spacing:.1em;text-transform:uppercase;color:var(--accent-text);margin:0 0 10px}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
