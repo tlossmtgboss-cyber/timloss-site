@@ -929,9 +929,10 @@ document.querySelectorAll('#first input[type=number],#reverse input[type=number]
   body.addEventListener("click",function(e){var c=e.target.closest(".cc");if(!c)return;
     if(c.dataset.goal){st.goal=c.dataset.goal}else if(c.dataset.date){st.date=c.dataset.date;st.time=null}else if(c.dataset.time){st.time=+c.dataset.time}
     render();var t=body.querySelector('[aria-pressed="true"]:last-of-type');});
-  function open(e){e.preventDefault();st={date:null,time:null,goal:st.goal};render();m.classList.add("open")}
+  function open(e){if(e)e.preventDefault();st={date:null,time:null,goal:st.goal};render();m.classList.add("open")}
   function close(){m.classList.remove("open")}
   document.addEventListener("click",function(e){if(e.target.closest(".sched"))open(e)});
+  if(location.hash==="#schedule"){open();history.replaceState(null,"",location.pathname)}
   document.getElementById("calx").onclick=close;
   m.addEventListener("click",function(e){if(e.target===m)close()});
   document.addEventListener("keydown",function(e){if(e.key==="Escape")close()});
