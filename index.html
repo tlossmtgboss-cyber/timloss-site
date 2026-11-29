@@ -264,7 +264,7 @@ nav.links a.on{color:#fff;border-color:var(--gold)}
       <div class="eyebrow" style="color:var(--gold-soft)">Local mortgage lender &amp; loan officer</div>
       <h1>Build real-estate wealth with <em>clarity</em> &amp; confidence.</h1>
       <p class="lede">Your mortgage isn't just debt. Used strategically, it is your most powerful wealth-building tool. You deserve to be a successful homeowner, and I will guide you there.</p>
-      <div class="cta"><a class="btn gold" href="#contact">Start my pre-approval</a><a class="btn ghost" href="#framework">See the Borrow Smart Framework</a></div>
+      <div class="cta"><a class="btn gold" href="#contact">Start my pre-approval</a><a class="btn ghost" href="#framework">See the Borrow Smart Framework</a><a class="btn ghost sched" href="#contact">Schedule a call</a></div>
       <div class="trust"><span>Licensed loan officer</span><span>Certified Liability Advisor (CLA)</span><span>CMG Home Loans</span></div>
     </div>
     <div class="quick" aria-label="Quick payment estimate">
@@ -583,6 +583,7 @@ nav.links a.on{color:#fff;border-color:var(--gold)}
       <div class="info">
         <div><b>Phone</b><span><a href="tel:+18438345251">843-834-5251</a></span></div>
         <div><b>Email</b><span><a href="mailto:tloss@cmghomeloans.com">tloss@cmghomeloans.com</a></span></div>
+        <div><b>Book</b><span><a class="sched" href="#contact" style="font-weight:600;color:var(--gold-soft)">Schedule a call on Tim's calendar</a></span></div>
         <div><b>Office</b><span>975 Johnnie Dodds Blvd. Suite A, Mt Pleasant, SC 29464</span></div>
       </div>
     </div>
@@ -833,4 +834,34 @@ function calcHm(){
 document.querySelectorAll('#first input[type=number],#reverse input[type=number]').forEach(i=>{i.inputMode='decimal';i.addEventListener('focus',()=>i.select());});
 </script>
 
+<style>
+#cal{position:fixed;inset:0;background:rgba(5,15,30,.7);display:none;z-index:200;align-items:center;justify-content:center;padding:16px}
+#cal.open{display:flex}
+#calbox{background:var(--surface);color:var(--fg);border-radius:16px;width:100%;max-width:920px;height:min(92vh,800px);display:flex;flex-direction:column;overflow:hidden}
+#calhd{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 20px;border-bottom:1px solid var(--line);font-family:var(--display);font-weight:600}
+#calhd a{font:500 .85rem var(--body);color:var(--accent-text)}
+#calx{background:none;border:0;font-size:28px;line-height:1;cursor:pointer;color:var(--fg)}
+#calfr{flex:1;border:0;width:100%;background:#fff}
+#calfb{display:none;padding:40px;text-align:center}
+</style>
+<div id="cal" role="dialog" aria-modal="true" aria-label="Schedule a call"><div id="calbox"><div id="calhd"><span>Schedule a call with Tim Loss</span><span><a id="calnew" href="#" target="_blank" rel="noopener">Open in new tab</a> <button id="calx" aria-label="Close">&times;</button></span></div><iframe id="calfr" title="Tim Loss scheduling calendar"></iframe><div id="calfb"><h3 style="margin-bottom:10px">Online scheduling is almost ready</h3><p class="lede" style="margin:0 auto 18px">For now, call or email Tim and he will find a time with you.</p><a class="btn gold" href="tel:+18438345251">Call 843-834-5251</a> <a class="btn line" href="#contact" id="calfbc">Send a message</a></div></div></div>
+<script>
+(function(){
+  /* SMART CALENDAR CONNECTION (Tim's mortgage CRM on GitHub: tlossmtgboss-cyber/mortgage-crm)
+     Set CAL_SLUG to the name of Tim's booking link from the CRM (Calendar > Settings > Booking).
+     The calendar then opens in a popup from every "Schedule a call" button. Leave blank to show the call/email fallback. */
+  var CAL_HOST="https://mortgage-crm-nine.vercel.app", CAL_SLUG="";
+  var m=document.getElementById("cal"),f=document.getElementById("calfr"),b=document.getElementById("calfb"),n=document.getElementById("calnew");
+  function open(e){e.preventDefault();
+    if(CAL_SLUG){var u=CAL_HOST+"/embed/book/"+encodeURIComponent(CAL_SLUG);if(!f.src)f.src=u;n.href=CAL_HOST+"/book/"+encodeURIComponent(CAL_SLUG);f.style.display="block";b.style.display="none";n.style.display=""}
+    else{f.style.display="none";b.style.display="block";n.style.display="none"}
+    m.classList.add("open")}
+  function close(){m.classList.remove("open")}
+  document.addEventListener("click",function(e){var s=e.target.closest(".sched");if(s)open(e)});
+  document.getElementById("calx").onclick=close;
+  document.getElementById("calfbc").addEventListener("click",close);
+  m.addEventListener("click",function(e){if(e.target===m)close()});
+  document.addEventListener("keydown",function(e){if(e.key==="Escape")close()});
+})();
+</script>
 </body></html>
