@@ -606,6 +606,8 @@ nav.links a.on{color:#fff;border-color:var(--gold)}
         <label class="f">Email<input id="lEmail" type="email" autocomplete="email" required></label>
         <label class="f full">I'm looking to<select id="lGoal"><option>Buy a home</option><option>Refinance my mortgage</option><option>Take cash out of my home</option><option>Learn what I can afford</option><option>Something else</option></select></label>
         <label class="f full">Anything Tim should know?<textarea id="lMsg"></textarea></label>
+        <!-- Texting/calling consent. Hidden until the Perennia CRM connection is configured (see CRM_* constants below). Unchecked by default; never pre-check. -->
+        <label class="f full" id="lConsentWrap" hidden style="gap:10px;align-items:flex-start;font-weight:400;font-size:13px;line-height:1.4"><input type="checkbox" id="lConsent" style="margin-top:3px;flex:none"><span id="lConsentText"></span></label>
         <div class="full"><button class="btn gold" type="submit" style="width:100%;justify-content:center">Request a call</button></div>
       </div>
       <div class="msg" id="lMsgOut" hidden></div>
@@ -731,9 +733,36 @@ const gl=[['Amortization','Paying a loan off over time in scheduled installments
 function renderGl(q){const s=q.trim().toLowerCase();const r=gl.filter(([t,d])=>!s||t.toLowerCase().includes(s)||d.toLowerCase().includes(s));$('gl').innerHTML=r.length?r.map(([t,d])=>`<div><b>${t}</b><span>${d}</span></div>`).join(''):'<div><span>No terms match that search.</span></div>';}
 $('glQ').addEventListener('input',e=>renderGl(e.target.value));gl.sort((a,b)=>a[0].localeCompare(b[0]));renderGl('');
 
-/* lead form: sends the lead to the mortgage CRM public lead endpoint; falls back to email if the CRM cannot be reached */
+/* lead forms: send the lead to the Perennia CRM; fall back to email if the CRM cannot be reached.
+   SETUP (see README-CRM.md): create a "Website connection" in Perennia, then replace the three
+   __PERENNIA_*__ placeholders below. While any placeholder is unreplaced the CRM is treated as
+   NOT configured: the consent box stays hidden and forms use the email fallback (same as before). */
 const CRM_API='https://api.perenniaai.com';
-const CRM_LO_ID='';/* optional: Tim's user id in the CRM so leads are assigned to him */
+const CRM_LO_ID='';/* legacy, unused by the new endpoint (assignment is configured in Perennia) */
+const CRM_SITE_KEY='__PERENNIA_SITE_KEY__';
+const CRM_CONSENT_VERSION='__PERENNIA_CONSENT_VERSION__';
+const CRM_CONSENT_TEXT='__PERENNIA_CONSENT_TEXT__';/* must match the wording saved in Perennia EXACTLY; needs compliance approval */
+const CRM_LIVE=![CRM_SITE_KEY,CRM_CONSENT_VERSION,CRM_CONSENT_TEXT].some(v=>/^__PERENNIA_/.test(v));
+function crmUtm(){
+  const q=new URLSearchParams(location.search),u={};
+  ['utm_source','utm_medium','utm_campaign','utm_term','utm_content'].forEach(k=>{
+    let v=q.get(k);
+    try{if(v)sessionStorage.setItem('tl-'+k,v);else v=sessionStorage.getItem('tl-'+k);}catch(e){}
+    if(v)u[k]=v;
+  });
+  if(!u.utm_source){u.utm_source='timloss.com';u.utm_medium=u.utm_medium||'website';}
+  return u;
+}
+/* Posts one inquiry to Perennia. text/plain avoids a CORS preflight; the API parses the JSON body.
+   Rejects when the CRM is not configured or unreachable so callers use the email fallback. */
+function crmSend(fields){
+  if(!CRM_LIVE)return Promise.reject(new Error('crm-not-configured'));
+  const body=Object.assign({page_url:location.href,referrer:document.referrer||'',consent_version:CRM_CONSENT_VERSION},crmUtm(),fields);
+  const ctl=new AbortController(),to=setTimeout(()=>ctl.abort(),9000);
+  return fetch(CRM_API+'/api/v1/public/website-leads?site='+encodeURIComponent(CRM_SITE_KEY),{method:'POST',headers:{'Content-Type':'text/plain;charset=UTF-8'},body:JSON.stringify(body),signal:ctl.signal})
+    .then(r=>{clearTimeout(to);if(!r.ok)throw new Error('status '+r.status);return r.json().catch(()=>({}));});
+}
+if(CRM_LIVE){const w=$('lConsentWrap');if(w){w.hidden=false;w.style.display='flex';$('lConsentText').textContent=CRM_CONSENT_TEXT;}}
 $('lead').addEventListener('submit',e=>{
   e.preventDefault();
   const out=$('lMsgOut');out.hidden=false;
@@ -745,11 +774,9 @@ $('lead').addEventListener('submit',e=>{
   const full=nm.value.trim(),parts=full.split(/\s+/),first=parts.shift()||'',last=parts.join(' ');
   const mailto=()=>{location.href='mailto:tloss@cmghomeloans.com?subject='+encodeURIComponent('Call request: '+$('lGoal').value)+'&body='+encodeURIComponent(body);};
   const btn=e.target.querySelector('button[type=submit]');btn.disabled=true;out.textContent='Sending...';
-  const payload={first_name:first,last_name:last,email:em.value.trim(),phone:$('lPhone').value.trim(),loan_type:$('lGoal').value,notes:$('lMsg').value.trim(),source:'website',referral_source:'timloss.com',utm_source:'timloss.com',utm_medium:'website',utm_campaign:'contact_form'};
-  if(CRM_LO_ID)payload.loan_officer_id=CRM_LO_ID;
-  const ctl=new AbortController();const to=setTimeout(()=>ctl.abort(),9000);
-  fetch(CRM_API+'/api/v1/public/leads',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload),signal:ctl.signal})
-    .then(r=>{clearTimeout(to);if(!r.ok)throw new Error('status '+r.status);out.textContent='Thanks, '+first+'. Your request reached Tim\'s team and you will hear back soon. You can also call 843-834-5251.';e.target.reset();})
+  const consented=CRM_LIVE&&$('lConsent').checked;/* texting/calling consent only when the visitor ticks the box */
+  crmSend({first_name:first,last_name:last,email:em.value.trim(),phone:$('lPhone').value.trim(),loan_purpose:$('lGoal').value,message:$('lMsg').value.trim(),utm_campaign:'contact_form',consent_sms:consented})
+    .then(()=>{out.textContent='Thanks, '+first+'. Your request reached Tim\'s team and you will hear back soon. You can also call 843-834-5251.';e.target.reset();})
     .catch(()=>{out.textContent='Thanks, '+first+'. Your email app should open with your request ready to send to Tim. You can also call 843-834-5251.';mailto();})
     .finally(()=>{btn.disabled=false;});
 });
@@ -905,7 +932,7 @@ document.querySelectorAll('#first input[type=number],#reverse input[type=number]
       slots(d).forEach(function(mm){h+='<button type="button" class="cc" data-time="'+mm+'" aria-pressed="'+(st.time===mm)+'">'+lbl(mm)+'</button>'});h+='</div></div>'}
     if(st.date&&st.time!==null){var d2=new Date(st.date+"T00:00:00");
       h+='<div class="cs"><h4>4. Your details</h4><div class="sum">'+esc(dl(d2))+" at "+lbl(st.time)+' ET &middot; '+esc(st.goal)+'</div>'
-       +'<form id="cf" novalidate><div class="fgrid"><label class="f full">Full name<input id="cN" autocomplete="name" required></label><label class="f">Phone<input id="cP" type="tel" autocomplete="tel" required></label><label class="f">Email<input id="cE" type="email" autocomplete="email" required></label><label class="f full">Anything Tim should know? (optional)<textarea id="cM"></textarea></label><div class="full"><button class="btn gold" type="submit" style="width:100%;justify-content:center">Request this time</button></div></div><div class="msg" id="cO" hidden></div></form></div>'}
+       +'<form id="cf" novalidate><div class="fgrid"><label class="f full">Full name<input id="cN" autocomplete="name" required></label><label class="f">Phone<input id="cP" type="tel" autocomplete="tel" required></label><label class="f">Email<input id="cE" type="email" autocomplete="email" required></label><label class="f full">Anything Tim should know? (optional)<textarea id="cM"></textarea></label>'+(CRM_LIVE?'<label class="f full" style="display:flex;gap:10px;align-items:flex-start;font-weight:400;font-size:13px;line-height:1.4"><input type="checkbox" id="cC" style="margin-top:3px;flex:none"><span>'+esc(CRM_CONSENT_TEXT)+'</span></label>':'')+'<div class="full"><button class="btn gold" type="submit" style="width:100%;justify-content:center">Request this time</button></div></div><div class="msg" id="cO" hidden></div></form></div>'}
     body.innerHTML=h;
     var f=document.getElementById("cf");if(f)f.addEventListener("submit",submit)}
   function done(first,d,mm,sent){
@@ -919,12 +946,10 @@ document.querySelectorAll('#first input[type=number],#reverse input[type=number]
     if(bn||bp||be){o.textContent=bn?"Please enter your name.":bp?"Please enter a phone number with area code.":"Please enter a valid email address.";return}
     var d=new Date(st.date+"T00:00:00"),when=dl(d)+" at "+lbl(st.time)+" ET",parts=n.value.trim().split(/\s+/),first=parts.shift(),last=parts.join(" ");
     var notes="REQUESTED CALL: "+when+". Topic: "+st.goal+(document.getElementById("cM").value.trim()?". Message: "+document.getElementById("cM").value.trim():"");
-    var payload={first_name:first,last_name:last,email:em.value.trim(),phone:p.value.trim(),loan_type:st.goal,notes:notes,source:"website_calendar",referral_source:"timloss.com",utm_source:"timloss.com",utm_medium:"website",utm_campaign:"schedule_call"};
-    if(LO)payload.loan_officer_id=LO;
+    var cc=document.getElementById("cC"),consented=CRM_LIVE&&!!cc&&cc.checked;/* texting/calling consent only when ticked */
     var btn=ev.target.querySelector("button[type=submit]");btn.disabled=true;o.textContent="Sending...";
-    var ctl=new AbortController(),to=setTimeout(function(){ctl.abort()},9000);
-    fetch(API+"/api/v1/public/leads",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload),signal:ctl.signal})
-      .then(function(r){clearTimeout(to);if(!r.ok)throw 0;done(first,d,st.time,true)})
+    crmSend({first_name:first,last_name:last,email:em.value.trim(),phone:p.value.trim(),loan_purpose:st.goal,message:notes,utm_campaign:"schedule_call",consent_sms:consented})
+      .then(function(){done(first,d,st.time,true)})
       .catch(function(){done(first,d,st.time,false);location.href="mailto:"+MAIL+"?subject="+encodeURIComponent("Call request: "+when)+"&body="+encodeURIComponent(notes+"\nName: "+n.value.trim()+"\nPhone: "+p.value.trim()+"\nEmail: "+em.value.trim())})}
   body.addEventListener("click",function(e){var c=e.target.closest(".cc");if(!c)return;
     if(c.dataset.goal){st.goal=c.dataset.goal}else if(c.dataset.date){st.date=c.dataset.date;st.time=null}else if(c.dataset.time){st.time=+c.dataset.time}
