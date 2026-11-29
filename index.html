@@ -845,31 +845,75 @@ document.querySelectorAll('#first input[type=number],#reverse input[type=number]
 </script>
 
 <style>
-#cal{position:fixed;inset:0;background:rgba(5,15,30,.7);display:none;z-index:200;align-items:center;justify-content:center;padding:16px}
-#cal.open{display:flex}
-#calbox{background:var(--surface);color:var(--fg);border-radius:16px;width:100%;max-width:920px;height:min(92vh,800px);display:flex;flex-direction:column;overflow:hidden}
-#calhd{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 20px;border-bottom:1px solid var(--line);font-family:var(--display);font-weight:600}
-#calhd a{font:500 .85rem var(--body);color:var(--accent-text)}
-#calx{background:none;border:0;font-size:28px;line-height:1;cursor:pointer;color:var(--fg)}
-#calfr{flex:1;border:0;width:100%;background:#fff}
-#calfb{display:none;padding:40px;text-align:center}
+#calbody{flex:1;overflow:auto;padding:22px}
+.cs{margin-bottom:22px}.cs h4{font:600 .78rem var(--body);letter-spacing:.1em;text-transform:uppercase;color:var(--accent-text);margin:0 0 10px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.cc{font:500 .92rem var(--body);padding:10px 14px;border-radius:10px;border:1.5px solid var(--line);background:var(--surface);color:var(--fg);cursor:pointer;min-width:88px;text-align:center}
+.cc small{display:block;font-size:.72rem;color:var(--muted)}
+.cc:hover{border-color:var(--gold)}.cc[aria-pressed=true]{background:var(--navy);border-color:var(--navy);color:#fff}.cc[aria-pressed=true] small{color:#cde}
+:root[data-theme="dark"] .cc[aria-pressed=true]{background:var(--gold);border-color:var(--gold);color:#10272A}
+.sum{background:var(--chip);border:1px solid var(--line);border-radius:10px;padding:12px 14px;font-weight:600;margin-bottom:14px}
+.ok{text-align:center;padding:30px 10px}.ok h3{font-size:1.5rem;margin-bottom:10px}
 </style>
-<div id="cal" role="dialog" aria-modal="true" aria-label="Schedule a call"><div id="calbox"><div id="calhd"><span>Schedule a call with Tim Loss</span><span><a id="calnew" href="#" target="_blank" rel="noopener">Open in new tab</a> <button id="calx" aria-label="Close">&times;</button></span></div><iframe id="calfr" title="Tim Loss scheduling calendar"></iframe><div id="calfb"><h3 style="margin-bottom:10px">Online scheduling is almost ready</h3><p class="lede" style="margin:0 auto 18px">For now, call or email Tim and he will find a time with you.</p><a class="btn gold" href="tel:+18438345251">Call 843-834-5251</a> <a class="btn line" href="#contact" id="calfbc">Send a message</a></div></div></div>
+<div id="cal" role="dialog" aria-modal="true" aria-label="Schedule a call"><div id="calbox"><div id="calhd"><span>Schedule a call with Tim Loss</span><button id="calx" aria-label="Close">&times;</button></div><div id="calbody"></div></div></div>
 <script>
 (function(){
-  /* SMART CALENDAR CONNECTION (Tim's mortgage CRM on GitHub: tlossmtgboss-cyber/mortgage-crm)
-     Set CAL_SLUG to the name of Tim's booking link from the CRM (Calendar > Settings > Booking).
-     The calendar then opens in a popup from every "Schedule a call" button. Leave blank to show the call/email fallback. */
-  var CAL_HOST="https://mortgage-crm-nine.vercel.app", CAL_SLUG="";
-  var m=document.getElementById("cal"),f=document.getElementById("calfr"),b=document.getElementById("calfb"),n=document.getElementById("calnew");
-  function open(e){e.preventDefault();
-    if(CAL_SLUG){var u=CAL_HOST+"/embed/book/"+encodeURIComponent(CAL_SLUG);if(!f.src)f.src=u;n.href=CAL_HOST+"/book/"+encodeURIComponent(CAL_SLUG);f.style.display="block";b.style.display="none";n.style.display=""}
-    else{f.style.display="none";b.style.display="block";n.style.display="none"}
-    m.classList.add("open")}
+  /* TIM'S AVAILABILITY - edit here. Times are Eastern. days: 1=Mon ... 5=Fri */
+  var AV={days:[1,2,3,4,5],start:9,end:17,step:30,lead:2,span:14,tz:"America/New_York"};
+  var API=(typeof CRM_API!=="undefined"?CRM_API:"https://api.perenniaai.com"),LO=(typeof CRM_LO_ID!=="undefined"?CRM_LO_ID:"");
+  var MAIL="tloss@cmghomeloans.com";
+  var m=document.getElementById("cal"),body=document.getElementById("calbody");
+  var st={date:null,time:null,goal:"Buy a home"};
+  var DN=["Sun","Mon","Tue","Wed","Thu","Fri","Sat"],MN=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+  function nowET(){return new Date(new Date().toLocaleString("en-US",{timeZone:AV.tz}))}
+  function pad(n){return (n<10?"0":"")+n}
+  function ymd(d){return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate())}
+  function days(){var out=[],d=nowET();d.setHours(0,0,0,0);var n=nowET();
+    for(var i=0;i<AV.span*2&&out.length<AV.span;i++){var x=new Date(d);x.setDate(d.getDate()+i);
+      if(AV.days.indexOf(x.getDay())<0)continue;if(slots(x).length)out.push(x)}return out}
+  function slots(d){var out=[],n=nowET(),isToday=ymd(d)===ymd(n),min=n.getHours()*60+n.getMinutes()+AV.lead*60;
+    for(var mm=AV.start*60;mm+AV.step<=AV.end*60;mm+=AV.step){if(isToday&&mm<min)continue;out.push(mm)}return out}
+  function lbl(mm){var h=Math.floor(mm/60),mi=mm%60,ap=h>=12?"PM":"AM",h12=h%12||12;return h12+":"+pad(mi)+" "+ap}
+  function dl(d){return DN[d.getDay()]+", "+MN[d.getMonth()]+" "+d.getDate()}
+  function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+  function render(){
+    var ds=days(),h='<div class="cs"><h4>1. What would you like to discuss?</h4><div class="chips">';
+    ["Buy a home","Refinance my mortgage","Take cash out of my home","Learn what I can afford","Something else"].forEach(function(g){h+='<button type="button" class="cc" data-goal="'+esc(g)+'" aria-pressed="'+(st.goal===g)+'">'+esc(g)+'</button>'});
+    h+='</div></div><div class="cs"><h4>2. Pick a day</h4><div class="chips">';
+    ds.forEach(function(d){var k=ymd(d);h+='<button type="button" class="cc" data-date="'+k+'" aria-pressed="'+(st.date===k)+'">'+DN[d.getDay()]+'<small>'+MN[d.getMonth()]+' '+d.getDate()+'</small></button>'});
+    h+='</div></div>';
+    if(st.date){var d=new Date(st.date+"T00:00:00");h+='<div class="cs"><h4>3. Pick a time (Eastern)</h4><div class="chips">';
+      slots(d).forEach(function(mm){h+='<button type="button" class="cc" data-time="'+mm+'" aria-pressed="'+(st.time===mm)+'">'+lbl(mm)+'</button>'});h+='</div></div>'}
+    if(st.date&&st.time!==null){var d2=new Date(st.date+"T00:00:00");
+      h+='<div class="cs"><h4>4. Your details</h4><div class="sum">'+esc(dl(d2))+" at "+lbl(st.time)+' ET &middot; '+esc(st.goal)+'</div>'
+       +'<form id="cf" novalidate><div class="fgrid"><label class="f full">Full name<input id="cN" autocomplete="name" required></label><label class="f">Phone<input id="cP" type="tel" autocomplete="tel" required></label><label class="f">Email<input id="cE" type="email" autocomplete="email" required></label><label class="f full">Anything Tim should know? (optional)<textarea id="cM"></textarea></label><div class="full"><button class="btn gold" type="submit" style="width:100%;justify-content:center">Request this time</button></div></div><div class="msg" id="cO" hidden></div></form></div>'}
+    body.innerHTML=h;
+    var f=document.getElementById("cf");if(f)f.addEventListener("submit",submit)}
+  function done(first,d,mm,sent){
+    var s=pad(Math.floor(mm/60))+pad(mm%60)+"00",e=mm+AV.step,es=pad(Math.floor(e/60))+pad(e%60)+"00",ds=d.getFullYear()+pad(d.getMonth()+1)+pad(d.getDate());
+    var ics="BEGIN:VCALENDAR\nVERSION:2.0\nPRODID:-//Tim Loss//EN\nBEGIN:VEVENT\nUID:"+ds+s+"@timloss\nDTSTAMP:"+ds+"T"+s+"Z\nDTSTART;TZID=America/New_York:"+ds+"T"+s+"\nDTEND;TZID=America/New_York:"+ds+"T"+es+"\nSUMMARY:Call with Tim Loss (CMG Home Loans)\nEND:VEVENT\nEND:VCALENDAR";
+    body.innerHTML='<div class="ok"><h3>You are on the calendar, '+esc(first)+'.</h3><p class="lede" style="margin:0 auto 16px">'+esc(dl(d))+" at "+lbl(mm)+' ET. '+(sent?"Tim's team has your request and will confirm shortly.":"Your email app should open so you can send the request to Tim.")+'</p><a class="btn gold" download="call-with-tim-loss.ics" href="data:text/calendar;charset=utf-8,'+encodeURIComponent(ics)+'">Add to my calendar</a> <a class="btn line" href="tel:+18438345251">Call 843-834-5251</a></div>'}
+  function submit(ev){ev.preventDefault();
+    var n=document.getElementById("cN"),p=document.getElementById("cP"),em=document.getElementById("cE"),o=document.getElementById("cO");o.hidden=false;
+    var bn=!n.value.trim(),bp=p.value.replace(/\D/g,"").length<10,be=!/^\S+@\S+\.\S+$/.test(em.value.trim());
+    n.setAttribute("aria-invalid",bn);p.setAttribute("aria-invalid",bp);em.setAttribute("aria-invalid",be);
+    if(bn||bp||be){o.textContent=bn?"Please enter your name.":bp?"Please enter a phone number with area code.":"Please enter a valid email address.";return}
+    var d=new Date(st.date+"T00:00:00"),when=dl(d)+" at "+lbl(st.time)+" ET",parts=n.value.trim().split(/\s+/),first=parts.shift(),last=parts.join(" ");
+    var notes="REQUESTED CALL: "+when+". Topic: "+st.goal+(document.getElementById("cM").value.trim()?". Message: "+document.getElementById("cM").value.trim():"");
+    var payload={first_name:first,last_name:last,email:em.value.trim(),phone:p.value.trim(),loan_type:st.goal,notes:notes,source:"website_calendar",referral_source:"timloss.com",utm_source:"timloss.com",utm_medium:"website",utm_campaign:"schedule_call"};
+    if(LO)payload.loan_officer_id=LO;
+    var btn=ev.target.querySelector("button[type=submit]");btn.disabled=true;o.textContent="Sending...";
+    var ctl=new AbortController(),to=setTimeout(function(){ctl.abort()},9000);
+    fetch(API+"/api/v1/public/leads",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload),signal:ctl.signal})
+      .then(function(r){clearTimeout(to);if(!r.ok)throw 0;done(first,d,st.time,true)})
+      .catch(function(){done(first,d,st.time,false);location.href="mailto:"+MAIL+"?subject="+encodeURIComponent("Call request: "+when)+"&body="+encodeURIComponent(notes+"\nName: "+n.value.trim()+"\nPhone: "+p.value.trim()+"\nEmail: "+em.value.trim())})}
+  body.addEventListener("click",function(e){var c=e.target.closest(".cc");if(!c)return;
+    if(c.dataset.goal){st.goal=c.dataset.goal}else if(c.dataset.date){st.date=c.dataset.date;st.time=null}else if(c.dataset.time){st.time=+c.dataset.time}
+    render();var t=body.querySelector('[aria-pressed="true"]:last-of-type');});
+  function open(e){e.preventDefault();st={date:null,time:null,goal:st.goal};render();m.classList.add("open")}
   function close(){m.classList.remove("open")}
-  document.addEventListener("click",function(e){var s=e.target.closest(".sched");if(s)open(e)});
+  document.addEventListener("click",function(e){if(e.target.closest(".sched"))open(e)});
   document.getElementById("calx").onclick=close;
-  document.getElementById("calfbc").addEventListener("click",close);
   m.addEventListener("click",function(e){if(e.target===m)close()});
   document.addEventListener("keydown",function(e){if(e.key==="Escape")close()});
 })();
