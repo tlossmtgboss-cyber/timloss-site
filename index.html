@@ -268,7 +268,7 @@ nav.links a.on{color:#fff;border-color:var(--gold)}
       <div class="eyebrow" style="color:var(--gold-soft)">Local mortgage lender &amp; loan officer</div>
       <h1>Build real-estate wealth with <em>clarity</em> &amp; confidence.</h1>
       <p class="lede">Your mortgage isn't just debt. Used strategically, it is your most powerful wealth-building tool. You deserve to be a successful homeowner, and I will guide you there.</p>
-      <div class="cta"><a class="btn gold" href="#contact">Start my pre-approval</a><a class="btn ghost" href="#framework">See the Borrow Smart Framework</a><a class="btn ghost sched" href="#contact">Schedule a call</a></div>
+      <div class="cta"><a class="btn gold" href="#contact">Start my pre-approval</a><a class="btn ghost" href="#framework">See the Borrow Smart Framework</a><a class="btn ghost sched" href="https://app.perenniaai.com/book/demo">Schedule a call</a></div>
       <div class="trust"><span>Licensed loan officer</span><span>Certified Liability Advisor (CLA)</span><span>CMG Home Loans</span></div>
     </div>
     <div class="quick" aria-label="Quick payment estimate">
@@ -594,8 +594,8 @@ nav.links a.on{color:#fff;border-color:var(--gold)}
       <p class="lede">Tell Tim a little about your goal. You will hear back with next steps and an honest read on where you stand.</p>
       <div class="info">
         <div><b>Phone</b><span><a href="tel:+18438345251">843-834-5251</a></span></div>
-        <div><b>Email</b><span><a href="mailto:tloss@cmghomeloans.com">tloss@cmghomeloans.com</a></span></div>
-        <div><b>Book</b><span><a class="sched" href="#contact" style="font-weight:600;color:var(--gold-soft)">Schedule a call on Tim's calendar</a></span></div>
+        <div><b>Email</b><span><a href="mailto:tloss@cmgfi.com">tloss@cmgfi.com</a></span></div>
+        <div><b>Book</b><span><a class="sched" href="https://app.perenniaai.com/book/demo" style="font-weight:600;color:var(--gold-soft)">Schedule a call on Tim's calendar</a></span></div>
         <div><b>Office</b><span>975 Johnnie Dodds Blvd. Suite A, Mt Pleasant, SC 29464</span></div>
       </div>
     </div>
@@ -743,7 +743,7 @@ $('lead').addEventListener('submit',e=>{
   if(badN||badE){out.textContent=badN?'Please enter your name.':'Please enter a valid email address, like name@example.com.';(badN?nm:em).focus();return;}
   const body=['Name: '+nm.value.trim(),'Phone: '+$('lPhone').value.trim(),'Email: '+em.value.trim(),'Looking to: '+$('lGoal').value,'','Message:',$('lMsg').value.trim()].join('\n');
   const full=nm.value.trim(),parts=full.split(/\s+/),first=parts.shift()||'',last=parts.join(' ');
-  const mailto=()=>{location.href='mailto:tloss@cmghomeloans.com?subject='+encodeURIComponent('Call request: '+$('lGoal').value)+'&body='+encodeURIComponent(body);};
+  const mailto=()=>{location.href='mailto:tloss@cmgfi.com?subject='+encodeURIComponent('Call request: '+$('lGoal').value)+'&body='+encodeURIComponent(body);};
   const btn=e.target.querySelector('button[type=submit]');btn.disabled=true;out.textContent='Sending...';
   const payload={first_name:first,last_name:last,email:em.value.trim(),phone:$('lPhone').value.trim(),loan_type:$('lGoal').value,notes:$('lMsg').value.trim(),source:'website',referral_source:'timloss.com',utm_source:'timloss.com',utm_medium:'website',utm_campaign:'contact_form'};
   if(CRM_LO_ID)payload.loan_officer_id=CRM_LO_ID;
@@ -859,83 +859,117 @@ document.querySelectorAll('#first input[type=number],#reverse input[type=number]
 <style>
 #cal{position:fixed;inset:0;background:rgba(8,20,22,.62);display:none;align-items:center;justify-content:center;padding:16px;z-index:99999}
 #cal.open{display:flex}
-#calbox{background:var(--surface,#fff);color:var(--fg,#10272A);border-radius:16px;width:100%;max-width:620px;max-height:min(92vh,780px);display:flex;flex-direction:column;overflow:hidden;box-shadow:0 24px 80px rgba(0,0,0,.4)}
-#calhd{display:flex;justify-content:space-between;align-items:center;padding:14px 20px;border-bottom:1px solid var(--line,#dde);font:700 1.05rem var(--body)}
-#calx{background:none;border:0;font-size:28px;line-height:1;cursor:pointer;color:inherit}
-#calbody .fgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}#calbody .full{grid-column:1/-1}
-@media(max-width:560px){#calbody .fgrid{grid-template-columns:1fr}}
-#calbody{flex:1;overflow:auto;padding:22px}
-.cs{margin-bottom:22px}.cs h4{font:600 .78rem var(--body);letter-spacing:.1em;text-transform:uppercase;color:var(--accent-text);margin:0 0 10px}
-.chips{display:flex;flex-wrap:wrap;gap:8px}
-.cc{font:500 .92rem var(--body);padding:10px 14px;border-radius:10px;border:1.5px solid var(--line);background:var(--surface);color:var(--fg);cursor:pointer;min-width:88px;text-align:center}
-.cc small{display:block;font-size:.72rem;color:var(--muted)}
-.cc:hover{border-color:var(--gold)}.cc[aria-pressed=true]{background:var(--navy);border-color:var(--navy);color:#fff}.cc[aria-pressed=true] small{color:#cde}
-:root[data-theme="dark"] .cc[aria-pressed=true]{background:var(--gold);border-color:var(--gold);color:#10272A}
-.sum{background:var(--chip);border:1px solid var(--line);border-radius:10px;padding:12px 14px;font-weight:600;margin-bottom:14px}
-.ok{text-align:center;padding:30px 10px}.ok h3{font-size:1.5rem;margin-bottom:10px}
+#calbox{background:var(--surface,#fff);color:var(--fg,#10272A);border-radius:16px;width:100%;max-width:980px;height:min(92vh,860px);display:flex;flex-direction:column;overflow:hidden;box-shadow:0 24px 80px rgba(0,0,0,.4)}
+#calhd{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 20px;border-bottom:1px solid var(--line,#dde);font:700 1.05rem var(--body);flex:none}
+#calx{background:none;border:0;font-size:28px;line-height:1;cursor:pointer;color:inherit;padding:0 4px}
+#calbody{flex:1;min-height:0;display:flex;flex-direction:column;background:var(--bg,#F3F8F8);position:relative}
+#calintro{flex:none;padding:14px 18px 12px;background:var(--surface,#fff);border-bottom:1px solid var(--line,#dde)}
+#calintro p{margin:0 0 12px;color:var(--muted,#4F6165);font-size:.95rem}
+#calintro .calintro-actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+#calintro .btn.gold{padding:10px 16px}
+#calframewrap{flex:1;min-height:220px;position:relative;background:#fff}
+#calframe{border:0;width:100%;height:100%;position:absolute;inset:0;background:#fff}
+#calstatus{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:24px;text-align:center;color:var(--muted,#4F6165);font:500 .95rem var(--body);background:var(--bg,#F3F8F8);z-index:1}
+#calstatus[hidden]{display:none!important}
+#calft{flex:none;display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between;padding:12px 18px;border-top:1px solid var(--line,#dde);background:var(--surface,#fff);font-size:.9rem;color:var(--muted,#4F6165)}
+#calft a{font-weight:600;color:var(--accent-text,#0F737A);text-decoration:none}
+#calft a:hover{text-decoration:underline}
+#calft .calft-links{display:flex;flex-wrap:wrap;gap:8px 16px}
+@media(max-width:720px){
+  #cal{padding:0;align-items:stretch}
+  #calbox{max-width:none;height:100%;max-height:none;border-radius:0}
+  #calhd{padding:12px 16px}
+  #calft{padding:12px 16px calc(12px + env(safe-area-inset-bottom,0px))}
+}
 </style>
-<div id="cal" role="dialog" aria-modal="true" aria-label="Schedule a call"><div id="calbox"><div id="calhd"><span>Schedule a call with Tim Loss</span><button id="calx" aria-label="Close">&times;</button></div><div id="calbody"></div></div></div>
+<div id="cal" role="dialog" aria-modal="true" aria-labelledby="caltitle" hidden>
+  <div id="calbox">
+    <div id="calhd">
+      <span id="caltitle">Schedule a call with Tim Loss</span>
+      <button id="calx" type="button" aria-label="Close">&times;</button>
+    </div>
+    <div id="calbody">
+      <div id="calintro">
+        <p>Pick a time on Tim's live calendar. You will get a confirmation after you book. If the calendar below does not load, open the booking page.</p>
+        <div class="calintro-actions">
+          <a class="btn gold" id="calbook" href="https://app.perenniaai.com/book/demo" target="_blank" rel="noopener noreferrer">Open booking page</a>
+        </div>
+      </div>
+      <div id="calframewrap">
+        <div id="calstatus">Loading Tim's calendar&hellip;</div>
+        <iframe id="calframe" title="Schedule a call with Tim Loss" loading="lazy" referrerpolicy="strict-origin-when-cross-origin"></iframe>
+      </div>
+    </div>
+    <div id="calft">
+      <span>Need another way to reach Tim?</span>
+      <div class="calft-links">
+        <a id="calmail" href="mailto:tloss@cmgfi.com?subject=Call%20request">Email tloss@cmgfi.com</a>
+        <a href="tel:+18438345251">Call 843-834-5251</a>
+      </div>
+    </div>
+  </div>
+</div>
+<noscript>
+  <p style="padding:16px;text-align:center">Schedule a call: <a href="https://app.perenniaai.com/book/demo">open Tim's booking page</a> or email <a href="mailto:tloss@cmgfi.com">tloss@cmgfi.com</a>.</p>
+</noscript>
 <script>
 (function(){
-  /* TIM'S AVAILABILITY - edit here. Times are Eastern. days: 1=Mon ... 5=Fri */
-  var AV={days:[1,2,3,4,5],start:9,end:17,step:30,lead:2,span:14,tz:"America/New_York"};
-  var API=(typeof CRM_API!=="undefined"?CRM_API:"https://api.perenniaai.com"),LO=(typeof CRM_LO_ID!=="undefined"?CRM_LO_ID:"");
-  var MAIL="tloss@cmghomeloans.com";
-  var m=document.getElementById("cal"),body=document.getElementById("calbody");
-  var st={date:null,time:null,goal:"Buy a home"};
-  var DN=["Sun","Mon","Tue","Wed","Thu","Fri","Sat"],MN=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
-  function nowET(){return new Date(new Date().toLocaleString("en-US",{timeZone:AV.tz}))}
-  function pad(n){return (n<10?"0":"")+n}
-  function ymd(d){return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate())}
-  function days(){var out=[],d=nowET();d.setHours(0,0,0,0);var n=nowET();
-    for(var i=0;i<AV.span*2&&out.length<AV.span;i++){var x=new Date(d);x.setDate(d.getDate()+i);
-      if(AV.days.indexOf(x.getDay())<0)continue;if(slots(x).length)out.push(x)}return out}
-  function slots(d){var out=[],n=nowET(),isToday=ymd(d)===ymd(n),min=n.getHours()*60+n.getMinutes()+AV.lead*60;
-    for(var mm=AV.start*60;mm+AV.step<=AV.end*60;mm+=AV.step){if(isToday&&mm<min)continue;out.push(mm)}return out}
-  function lbl(mm){var h=Math.floor(mm/60),mi=mm%60,ap=h>=12?"PM":"AM",h12=h%12||12;return h12+":"+pad(mi)+" "+ap}
-  function dl(d){return DN[d.getDay()]+", "+MN[d.getMonth()]+" "+d.getDate()}
-  function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
-  function render(){
-    var ds=days(),h='<div class="cs"><h4>1. What would you like to discuss?</h4><div class="chips">';
-    ["Buy a home","Refinance my mortgage","Take cash out of my home","Learn what I can afford","Something else"].forEach(function(g){h+='<button type="button" class="cc" data-goal="'+esc(g)+'" aria-pressed="'+(st.goal===g)+'">'+esc(g)+'</button>'});
-    h+='</div></div><div class="cs"><h4>2. Pick a day</h4><div class="chips">';
-    ds.forEach(function(d){var k=ymd(d);h+='<button type="button" class="cc" data-date="'+k+'" aria-pressed="'+(st.date===k)+'">'+DN[d.getDay()]+'<small>'+MN[d.getMonth()]+' '+d.getDate()+'</small></button>'});
-    h+='</div></div>';
-    if(st.date){var d=new Date(st.date+"T00:00:00");h+='<div class="cs"><h4>3. Pick a time (Eastern)</h4><div class="chips">';
-      slots(d).forEach(function(mm){h+='<button type="button" class="cc" data-time="'+mm+'" aria-pressed="'+(st.time===mm)+'">'+lbl(mm)+'</button>'});h+='</div></div>'}
-    if(st.date&&st.time!==null){var d2=new Date(st.date+"T00:00:00");
-      h+='<div class="cs"><h4>4. Your details</h4><div class="sum">'+esc(dl(d2))+" at "+lbl(st.time)+' ET &middot; '+esc(st.goal)+'</div>'
-       +'<form id="cf" novalidate><div class="fgrid"><label class="f full">Full name<input id="cN" autocomplete="name" required></label><label class="f">Phone<input id="cP" type="tel" autocomplete="tel" required></label><label class="f">Email<input id="cE" type="email" autocomplete="email" required></label><label class="f full">Anything Tim should know? (optional)<textarea id="cM"></textarea></label><div class="full"><button class="btn gold" type="submit" style="width:100%;justify-content:center">Request this time</button></div></div><div class="msg" id="cO" hidden></div></form></div>'}
-    body.innerHTML=h;
-    var f=document.getElementById("cf");if(f)f.addEventListener("submit",submit)}
-  function done(first,d,mm,sent){
-    var s=pad(Math.floor(mm/60))+pad(mm%60)+"00",e=mm+AV.step,es=pad(Math.floor(e/60))+pad(e%60)+"00",ds=d.getFullYear()+pad(d.getMonth()+1)+pad(d.getDate());
-    var ics="BEGIN:VCALENDAR\nVERSION:2.0\nPRODID:-//Tim Loss//EN\nBEGIN:VEVENT\nUID:"+ds+s+"@timloss\nDTSTAMP:"+ds+"T"+s+"Z\nDTSTART;TZID=America/New_York:"+ds+"T"+s+"\nDTEND;TZID=America/New_York:"+ds+"T"+es+"\nSUMMARY:Call with Tim Loss (CMG Home Loans)\nEND:VEVENT\nEND:VCALENDAR";
-    body.innerHTML='<div class="ok"><h3>You are on the calendar, '+esc(first)+'.</h3><p class="lede" style="margin:0 auto 16px">'+esc(dl(d))+" at "+lbl(mm)+' ET. '+(sent?"Tim's team has your request and will confirm shortly.":"Your email app should open so you can send the request to Tim.")+'</p><a class="btn gold" download="call-with-tim-loss.ics" href="data:text/calendar;charset=utf-8,'+encodeURIComponent(ics)+'">Add to my calendar</a></div>'}
-  function submit(ev){ev.preventDefault();
-    var n=document.getElementById("cN"),p=document.getElementById("cP"),em=document.getElementById("cE"),o=document.getElementById("cO");o.hidden=false;
-    var bn=!n.value.trim(),bp=p.value.replace(/\D/g,"").length<10,be=!/^\S+@\S+\.\S+$/.test(em.value.trim());
-    n.setAttribute("aria-invalid",bn);p.setAttribute("aria-invalid",bp);em.setAttribute("aria-invalid",be);
-    if(bn||bp||be){o.textContent=bn?"Please enter your name.":bp?"Please enter a phone number with area code.":"Please enter a valid email address.";return}
-    var d=new Date(st.date+"T00:00:00"),when=dl(d)+" at "+lbl(st.time)+" ET",parts=n.value.trim().split(/\s+/),first=parts.shift(),last=parts.join(" ");
-    var notes="REQUESTED CALL: "+when+". Topic: "+st.goal+(document.getElementById("cM").value.trim()?". Message: "+document.getElementById("cM").value.trim():"");
-    var payload={first_name:first,last_name:last,email:em.value.trim(),phone:p.value.trim(),loan_type:st.goal,notes:notes,source:"website_calendar",referral_source:"timloss.com",utm_source:"timloss.com",utm_medium:"website",utm_campaign:"schedule_call"};
-    if(LO)payload.loan_officer_id=LO;
-    var btn=ev.target.querySelector("button[type=submit]");btn.disabled=true;o.textContent="Sending...";
-    var ctl=new AbortController(),to=setTimeout(function(){ctl.abort()},9000);
-    fetch(API+"/api/v1/public/leads",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload),signal:ctl.signal})
-      .then(function(r){clearTimeout(to);if(!r.ok)throw 0;done(first,d,st.time,true)})
-      .catch(function(){done(first,d,st.time,false);location.href="mailto:"+MAIL+"?subject="+encodeURIComponent("Call request: "+when)+"&body="+encodeURIComponent(notes+"\nName: "+n.value.trim()+"\nPhone: "+p.value.trim()+"\nEmail: "+em.value.trim())})}
-  body.addEventListener("click",function(e){var c=e.target.closest(".cc");if(!c)return;
-    if(c.dataset.goal){st.goal=c.dataset.goal}else if(c.dataset.date){st.date=c.dataset.date;st.time=null}else if(c.dataset.time){st.time=+c.dataset.time}
-    render();var t=body.querySelector('[aria-pressed="true"]:last-of-type');});
-  function open(e){if(e)e.preventDefault();st={date:null,time:null,goal:st.goal};render();m.classList.add("open")}
-  function close(){m.classList.remove("open")}
+  /* Smart Calendar URLs — change these two constants to point at a different Perennia booking page. */
+  var SMART_CALENDAR_EMBED_URL="https://app.perenniaai.com/embed/book/demo";
+  var SMART_CALENDAR_BOOK_URL="https://app.perenniaai.com/book/demo";
+  var MAIL="tloss@cmgfi.com";
+  var m=document.getElementById("cal"),frame=document.getElementById("calframe"),status=document.getElementById("calstatus");
+  var book=document.getElementById("calbook"),mail=document.getElementById("calmail"),closeBtn=document.getElementById("calx");
+  var lastFocus=null,loaded=false,loadTimer=null;
+  if(book)book.href=SMART_CALENDAR_BOOK_URL;
+  document.querySelectorAll("a.sched").forEach(function(a){a.href=SMART_CALENDAR_BOOK_URL});
+  if(mail){mail.href="mailto:"+MAIL+"?subject="+encodeURIComponent("Call request");mail.textContent="Email "+MAIL}
+  function showStatus(msg){if(!status)return;status.hidden=false;status.textContent=msg}
+  function hideStatus(){if(status)status.hidden=true}
+  function ensureFrame(){
+    if(loaded||!frame)return;
+    loaded=true;
+    showStatus("Loading Tim's calendar…");
+    frame.src=SMART_CALENDAR_EMBED_URL;
+    clearTimeout(loadTimer);
+    loadTimer=setTimeout(function(){
+      /* Cross-origin iframes cannot be inspected. If the embed is blocked or slow, keep the fallback links visible. */
+      if(status&&!status.hidden)showStatus("If the calendar does not appear, open the booking page or email Tim.");
+    },8000);
+  }
+  if(frame)frame.addEventListener("load",function(){
+    clearTimeout(loadTimer);
+    hideStatus();
+  });
+  function open(e){
+    if(e)e.preventDefault();
+    lastFocus=document.activeElement;
+    ensureFrame();
+    m.hidden=false;m.classList.add("open");
+    document.documentElement.style.overflow="hidden";
+    document.body.style.overflow="hidden";
+    if(closeBtn)closeBtn.focus();
+  }
+  function close(){
+    m.classList.remove("open");m.hidden=true;
+    document.documentElement.style.overflow="";
+    document.body.style.overflow="";
+    if(lastFocus&&lastFocus.focus)try{lastFocus.focus()}catch(err){}
+  }
   document.addEventListener("click",function(e){if(e.target.closest(".sched"))open(e)});
-  if(location.hash==="#schedule"){open();history.replaceState(null,"",location.pathname)}
-  document.getElementById("calx").onclick=close;
+  if(location.hash==="#schedule"){open();history.replaceState(null,"",location.pathname+location.search)}
+  if(closeBtn)closeBtn.onclick=close;
   m.addEventListener("click",function(e){if(e.target===m)close()});
-  document.addEventListener("keydown",function(e){if(e.key==="Escape")close()});
+  document.addEventListener("keydown",function(e){
+    if(!m.classList.contains("open"))return;
+    if(e.key==="Escape"){close();return}
+    if(e.key!=="Tab")return;
+    var nodes=[closeBtn,book,frame,mail,m.querySelector('#calft a[href^="tel:"]')].filter(Boolean);
+    if(!nodes.length)return;
+    var first=nodes[0],last=nodes[nodes.length-1];
+    if(e.shiftKey&&document.activeElement===first){last.focus();e.preventDefault()}
+    else if(!e.shiftKey&&document.activeElement===last){first.focus();e.preventDefault()}
+  });
 })();
 </script>
 </body></html>
